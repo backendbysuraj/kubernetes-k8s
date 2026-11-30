@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-create-shard-registry-test
+  name: erpnext-create-five-sites
   namespace: erpnext
 spec:
   backoffLimit: 0
