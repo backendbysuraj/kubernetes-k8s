@@ -1,0 +1,192 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: erpnext-create-shard-registry-test
+  namespace: erpnext
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+
+      initContainers:
+        - name: wait-for-config
+          image: didin8080/frappe-build-test:1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          command: ["bash", "-c"]
+          args:
+            - |
+              for i in $(seq 1 120); do
+                if jq -e '.db_host and .redis_cache and .redis_queue' \
+                  sites/common_site_config.json >/dev/null 2>&1; then
+                  echo "ERPNext common configuration is ready"
+                  exit 0
+                fi
+                echo "Waiting for sites/common_site_config.json"
+                sleep 5
+              done
+              echo "Timed out waiting for common configuration"
+              exit 1
+          volumeMounts:
+            - name: sites-dir
+              mountPath: /home/frappe/frappe-bench/sites
+
+      containers:
+        - name: create-site
+          image: didin8080/frappe-build-test:1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          imagePullPolicy: IfNotPresent
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -Eeuo pipefail
+
+              cd /home/frappe/frappe-bench
+
+              REGISTRY="/registry/registry.json"
+              test -r "$REGISTRY" || {
+                echo "ERROR: shard registry not mounted"
+                exit 1
+              }
+
+              ACTIVE_SHARDS="$(jq -c '[.shards | to_entries[] | select(.value.state == "ACTIVE")]' "$REGISTRY")"
+              ACTIVE_COUNT="$(jq 'length' <<< "$ACTIVE_SHARDS")"
+
+              if [[ "$ACTIVE_COUNT" -ne 1 ]]; then
+                echo "ERROR: expected exactly one ACTIVE shard; found $ACTIVE_COUNT"
+                exit 1
+              fi
+
+              SHARD_NAME="$(jq -r '.[0].key' <<< "$ACTIVE_SHARDS")"
+              GALERA_HOST="$(jq -r '.[0].value.galera_vip' <<< "$ACTIVE_SHARDS")"
+              HOSTGROUP="$(jq -r '.[0].value.writer_hostgroup' <<< "$ACTIVE_SHARDS")"
+              GALERA_PORT=3306
+              export GALERA_HOST GALERA_PORT HOSTGROUP
+
+
+              SITES=(
+                "customer1.site"
+                "customer2.site"
+                "customer3.site"
+              )
+
+              export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
+
+              echo "Selected ${SHARD_NAME}: ${GALERA_HOST}:${GALERA_PORT}, writer hostgroup ${HOSTGROUP}"
+
+              for SITE in "${SITES[@]}"; do
+
+                if [[ -f "sites/${SITE}/site_config.json" ]]; then
+                  echo "ERROR: ${SITE} already exists. Refusing to recreate it."
+                  exit 1
+                fi
+
+                echo "Creating site: ${SITE}"
+
+                bench new-site "${SITE}" \
+                  --no-mariadb-socket \
+                  --db-type="${DB_TYPE}" \
+                  --db-host="${GALERA_HOST}" \
+                  --db-port="${GALERA_PORT}" \
+                  --admin-password="${ADMIN_PASSWORD}" \
+                  --mariadb-root-username="${DB_ROOT_USER}" \
+                  --mariadb-root-password="${DB_ROOT_PASSWORD}"
+
+                echo "Registering site database user in ProxySQL"
+                bash /scripts/finalize-site.sh "${SITE}"
+
+                echo "SUCCESS: ${SITE} created and configured to use ProxySQL"
+
+              done
+
+              echo "SUCCESS: All five sites created"
+
+
+          env:
+            - name: DB_TYPE
+              value: "mariadb"
+            - name: DB_HOST
+              value: "proxysql.database.svc.cluster.local"
+            - name: DB_PORT
+              value: "6033"
+            - name: GALERA_PORT
+              value: "3306"
+            - name: PX_ADMIN_PORT
+              value: "6032"
+            - name: DB_ROOT_USER
+              value: "frappe_admin"
+
+            - name: DB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: frappe-db-root
+                  key: password
+
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: frappe-site-admin
+                  key: password
+
+            - name: SYNC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: proxysql-sync
+                  key: sync_user
+
+            - name: SYNC_PW
+              valueFrom:
+                secretKeyRef:
+                  name: proxysql-sync
+                  key: sync_password
+
+            - name: PX_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: proxysql-sync
+                  key: radmin_user
+
+            - name: PX_ADMIN_PW
+              valueFrom:
+                secretKeyRef:
+                  name: proxysql-sync
+                  key: radmin_password
+
+          volumeMounts:
+            - name: sites-dir
+              mountPath: /home/frappe/frappe-bench/sites
+            - name: logs
+              mountPath: /home/frappe/frappe-bench/logs
+            - name: scripts
+              mountPath: /scripts
+            - name: shard-registry
+              mountPath: /registry
+              readOnly: true
+
+      volumes:
+        - name: sites-dir
+          persistentVolumeClaim:
+            claimName: erpnext-prod
+        - name: logs
+          emptyDir: {}
+        - name: scripts
+          configMap:
+            name: proxysql-scripts-v2
+        - name: shard-registry
+          configMap:
+            name: shard-registry

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shard-registry
+  namespace: erpnext
+data:
+  registry.json: |
+    {
+      "shards": {
+        "shard1": {
+          "state": "ACTIVE",
+          "galera_vip": "192.168.0.203",
+          "writer_hostgroup": 101,
+          "backup_writer_hostgroup": 103,
+          "reader_hostgroup": 102
+        },
+        "shard2": {
+          "state": "DRAINING",
+          "galera_vip": "192.168.1.223",
+          "writer_hostgroup": 201,
+          "backup_writer_hostgroup": 203,
+          "reader_hostgroup": 202
+        }
+      }
+    }

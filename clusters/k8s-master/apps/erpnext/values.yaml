@@ -91,6 +91,20 @@ ingress:
       paths:
         - path: /
           pathType: ImplementationSpecific
+    - host: customer1.site
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
+    - host: customer2.site
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+    - host: customer3.site
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
 nginx:
   topologySpreadConstraints:
     - maxSkew: 2
