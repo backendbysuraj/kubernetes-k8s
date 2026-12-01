@@ -6,7 +6,7 @@ resources:
   - source.yaml
   - helmrelease.yaml
   - backup-cronjob.yaml
-  - create-sites-job.yaml          # new
+    #create-sites-job.yaml          # new
   - create-shard-test-job.yaml     #new new
   - shard-registry.yaml
 configMapGenerator:

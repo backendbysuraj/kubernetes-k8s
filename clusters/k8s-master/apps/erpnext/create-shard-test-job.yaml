@@ -80,9 +80,7 @@ spec:
 
 
               SITES=(
-                "customer1.site"
-                "customer2.site"
-                "customer3.site"
+                 "shard1-dynamic-test.site"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
@@ -114,7 +112,7 @@ spec:
 
               done
 
-              echo "SUCCESS: All five sites created"
+              echo "SUCCESS: All ${#SITES[@]} sites created"
 
 
           env:
