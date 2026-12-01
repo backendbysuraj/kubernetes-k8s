@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-create-five-sites--002
+  name: erpnext-create-five-sites--001
   namespace: erpnext
 spec:
   backoffLimit: 0
