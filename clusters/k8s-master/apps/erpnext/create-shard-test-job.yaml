@@ -81,6 +81,7 @@ spec:
 
               SITES=(
                  "shard1-dynamic-test.site"
+                 "shard2-dynamic-test.site"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
