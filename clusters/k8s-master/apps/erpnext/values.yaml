@@ -105,6 +105,11 @@ ingress:
         - path: /
           pathType: ImplementationSpecific
 
+    - host: envoy-gateway.site
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
 nginx:
   topologySpreadConstraints:
     - maxSkew: 2

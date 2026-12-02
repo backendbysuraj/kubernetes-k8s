@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-create-five-sites--001
+  name: erpnext-create-shard2-test-002
   namespace: erpnext
 spec:
   backoffLimit: 0
@@ -78,21 +78,31 @@ spec:
               GALERA_PORT=3306
               export GALERA_HOST GALERA_PORT HOSTGROUP
 
-
               SITES=(
-                 "shard1-dynamic-test.site"
-                 "shard2-dynamic-test.site"
+                "shard1-dynamic-test.site"
+                "shard2-dynamic-test.site"
+                "customer1.site"
+                "customer2.site"
+                "envoy-gateway.site"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
 
               echo "Selected ${SHARD_NAME}: ${GALERA_HOST}:${GALERA_PORT}, writer hostgroup ${HOSTGROUP}"
 
+              CREATED_COUNT=0
+              SKIPPED_COUNT=0
+
               for SITE in "${SITES[@]}"; do
 
-                if [[ -f "sites/${SITE}/site_config.json" ]]; then
-                  echo "ERROR: ${SITE} already exists. Refusing to recreate it."
-                  exit 1
+                echo "----------------------------------------"
+                echo "Processing site: ${SITE}"
+                echo "----------------------------------------"
+
+                if [[ -e "sites/${SITE}" ]]; then
+                  echo "SKIPPED: ${SITE} already exists. Keeping existing site."
+                  SKIPPED_COUNT=$((SKIPPED_COUNT + 1))   #((SKIPPED_COUNT+=1))
+                  continue
                 fi
 
                 echo "Creating site: ${SITE}"
@@ -110,11 +120,17 @@ spec:
                 bash /scripts/finalize-site.sh "${SITE}"
 
                 echo "SUCCESS: ${SITE} created and configured to use ProxySQL"
+                CREATED_COUNT=$((CREATED_COUNT + 1))    #((CREATED_COUNT+=1))
 
               done
 
-              echo "SUCCESS: All ${#SITES[@]} sites created"
-
+              echo "========================================"
+              echo "SITE CREATION SUMMARY"
+              echo "========================================"
+              echo "Total requested: ${#SITES[@]}"
+              echo "Created: ${CREATED_COUNT}"
+              echo "Skipped existing: ${SKIPPED_COUNT}"
+              echo "========================================"
 
           env:
             - name: DB_TYPE
