@@ -4,3 +4,4 @@ metadata:
   name: erpnext
   labels:
     pod-security.kubernetes.io/enforce: privileged
+    gateway-access: enabled

@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: erpnext
 resources:
   - namespace.yaml
+  - httproute.yaml
   - source.yaml
   - helmrelease.yaml
   - backup-cronjob.yaml

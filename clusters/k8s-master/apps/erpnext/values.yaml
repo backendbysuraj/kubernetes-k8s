@@ -66,49 +66,7 @@ jobs:
       - name: "galera2.site"
 
 ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    nginx.ingress.kubernetes.io/upstream-vhost: "$host"
-  hosts:
-    - host: galera3.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: galera4.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: galera5.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: proxytest.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: shardtest1.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: customer1.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-
-    - host: customer2.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: customer3.site
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-
-    - host: envoy-gateway.site1
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
+  enabled: false
 
 nginx:
   topologySpreadConstraints:
