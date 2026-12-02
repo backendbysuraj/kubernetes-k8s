@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-create-shard2-test-002
+  name: erpnext-create-shard2-test-003
   namespace: erpnext
 spec:
   backoffLimit: 0
