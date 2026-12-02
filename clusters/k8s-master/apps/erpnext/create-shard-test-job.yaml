@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-create-shard2-test-004
+  name: erpnext-create-shard2-test-005
   namespace: erpnext
 spec:
   backoffLimit: 0
@@ -85,6 +85,7 @@ spec:
                 "customer2.site"
                 "envoy-gateway.site"
                 "test.site"
+                "wednesday.site"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
