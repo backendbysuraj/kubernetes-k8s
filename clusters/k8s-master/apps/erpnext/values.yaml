@@ -65,7 +65,7 @@ jobs:
     sites:                            # list only sites that already exist
       - name: "galera2.site"
       - name: "wednesday.site"
-      - name: "suratest.veernitin.website"
+      - name: "surajtest.veernitin.website"
 ingress:
   enabled: false
 
