@@ -88,6 +88,7 @@ spec:
                 "wednesday.site"
                 "wednesday.veernitin.website"
                 "demo2.veernitin.website"
+                "friday.veernitin.website"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
