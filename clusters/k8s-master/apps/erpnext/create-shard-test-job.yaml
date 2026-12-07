@@ -1,8 +1,10 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-create-shard2-test-009
+  name: erpnext-createsite-shard-test
   namespace: erpnext
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 0
   template:
@@ -90,6 +92,8 @@ spec:
                 "demo2.veernitin.website"
                 "surajtest.veernitin.website"
                 "surajtest2.veernitin.website"
+                "sitejobtest.veernitin.website"
+                "december.veernitin.website"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
