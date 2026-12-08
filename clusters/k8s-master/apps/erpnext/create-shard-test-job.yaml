@@ -95,6 +95,8 @@ spec:
                 "sitejobtest.veernitin.website"
                 "december.veernitin.website"
                 "nagavara.veernitin.website"
+                "hebbal.veernitin.website"
+                "kasturinagar.veernitin.website"
               )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
