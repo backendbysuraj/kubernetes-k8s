@@ -81,25 +81,25 @@ spec:
               export GALERA_HOST GALERA_PORT HOSTGROUP
 
               SITES=(
-#                "shard1-dynamic-test.site"
-#                "shard2-dynamic-test.site"
-#                "customer1.site"
-#                "customer2.site"
-#                "envoy-gateway.site"
-#                "test.site"
-#                "wednesday.site"
-#                "wednesday.veernitin.website"
-#                "demo2.veernitin.website"
-#                "surajtest.veernitin.website"
-#                "surajtest2.veernitin.website"
-#                "sitejobtest.veernitin.website"
-#                "december.veernitin.website"
-#                "nagavara.veernitin.website"
-#                "hebbal.veernitin.website"
-#                "kasturinagar.veernitin.website"
-#                "wfh.veernitin.website"
+                #                "shard1-dynamic-test.site"
+                #                "shard2-dynamic-test.site"
+                #                "customer1.site"
+                #                "customer2.site"
+                #                "envoy-gateway.site"
+                #                "test.site"
+                #                "wednesday.site"
+                #                "wednesday.veernitin.website"
+                #                "demo2.veernitin.website"
+                #                "surajtest.veernitin.website"
+                #                "surajtest2.veernitin.website"
+                #                "sitejobtest.veernitin.website"
+                #                "december.veernitin.website"
+                #                "nagavara.veernitin.website"
+                #                "hebbal.veernitin.website"
+                #                "kasturinagar.veernitin.website"
+                #                "wfh.veernitin.website"
                  "chritmas.veernitin.website"
-              )
+                )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
 
