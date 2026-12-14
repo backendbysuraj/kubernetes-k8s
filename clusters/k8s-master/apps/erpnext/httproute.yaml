@@ -11,6 +11,9 @@ spec:
   - name: central-ingress-gateway
     namespace: gateway-system
     sectionName: rootdomain1-https
+  - name: central-ingress-gateway
+    namespace: gateway-system
+    sectionName: rootdomain2-https
   hostnames:
   - "*.site"
   - "*.veernitin.website"
