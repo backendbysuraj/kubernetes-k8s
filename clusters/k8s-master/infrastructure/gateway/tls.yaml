@@ -37,6 +37,14 @@ spec:
       selector:
         dnsZones:
         - veernitin.website
+    - dns01:
+        cloudflare:
+          apiTokenSecretRef:
+            key: api-token
+            name: cloudflare-api-token
+      selector:
+        dnsZones:
+        - ssuraj.in
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -51,3 +59,17 @@ spec:
     kind: ClusterIssuer
     name: letsencrypt-dns01-global
   secretName: rootdomain1-wildcard-tls
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rootdomain2-wildcard-cert
+  namespace: gateway-system
+spec:
+  dnsNames:
+  - '*.ssuraj.in'
+  - ssuraj.in
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-dns01-global
+  secretName: rootdomain2-wildcard-tls
