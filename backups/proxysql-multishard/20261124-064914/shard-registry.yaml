@@ -1,0 +1,31 @@
+apiVersion: v1
+data:
+  registry.json: |
+    {
+      "shards": {
+        "shard1": {
+          "state": "ACTIVE",
+          "galera_vip": "192.168.0.203",
+          "writer_hostgroup": 101,
+          "backup_writer_hostgroup": 103,
+          "reader_hostgroup": 102
+        },
+        "shard2": {
+          "state": "DRAINING",
+          "galera_vip": "192.168.1.223",
+          "writer_hostgroup": 201,
+          "backup_writer_hostgroup": 203,
+          "reader_hostgroup": 202
+        }
+      }
+    }
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"registry.json":"{\n  \"shards\": {\n    \"shard1\": {\n      \"state\": \"ACTIVE\",\n      \"galera_vip\": \"192.168.0.203\",\n      \"writer_hostgroup\": 101,\n      \"backup_writer_hostgroup\": 103,\n      \"reader_hostgroup\": 102\n    },\n    \"shard2\": {\n      \"state\": \"DRAINING\",\n      \"galera_vip\": \"192.168.1.223\",\n      \"writer_hostgroup\": 201,\n      \"backup_writer_hostgroup\": 203,\n      \"reader_hostgroup\": 202\n    }\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"shard-registry","namespace":"erpnext"}}
+  creationTimestamp: "2026-11-17T12:17:58Z"
+  name: shard-registry
+  namespace: erpnext
+  resourceVersion: "16766507"
+  uid: 17f0002a-33a3-474b-b3b0-047d88eae500

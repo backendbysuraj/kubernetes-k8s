@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - service.yaml
   - endpoints.yaml
+  - garbd-shard2.yaml

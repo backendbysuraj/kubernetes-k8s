@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shard2-garbd
+  namespace: database
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: garbd
+      shard: "002"
+  template:
+    metadata:
+      labels:
+        app: garbd
+        shard: "002"
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+
+      imagePullSecrets:
+        - name: dockerhub-pull
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: garbd
+
+      containers:
+        - name: garbd
+          image: imsinchana/galera-arbitrator:24.04-26.4.16
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--address"
+            - "gcomm://192.168.1.150:4567,192.168.1.144:4567"
+            - "--group"
+            - "galera-shard-002"
+            - "--options"
+            - "gmcast.listen_addr=tcp://0.0.0.0:4567"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 200m
+              memory: 512Mi
