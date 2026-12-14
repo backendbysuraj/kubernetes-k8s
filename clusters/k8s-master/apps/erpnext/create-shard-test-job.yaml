@@ -99,6 +99,7 @@ spec:
                 #                "kasturinagar.veernitin.website"
                 #                "wfh.veernitin.website"
                  "chritmas.veernitin.website"
+                 "kubernetes.ssuraj.in"
                 )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
