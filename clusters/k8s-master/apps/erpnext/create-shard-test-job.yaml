@@ -77,8 +77,42 @@ spec:
               SHARD_NAME="$(jq -r '.[0].key' <<< "$ACTIVE_SHARDS")"
               GALERA_HOST="$(jq -r '.[0].value.galera_vip' <<< "$ACTIVE_SHARDS")"
               HOSTGROUP="$(jq -r '.[0].value.writer_hostgroup' <<< "$ACTIVE_SHARDS")"
+              DB_ROOT_USER="$(jq -r '.[0].value.db_user' <<< "$ACTIVE_SHARDS")"
+              DB_ROOT_SECRET="$(jq -r '.[0].value.db_secret' <<< "$ACTIVE_SHARDS")"
+
+              # Only allow the two database credential Secrets configured for our shards.
+              case "$DB_ROOT_SECRET" in
+                frappe-db-root)
+                  DB_ROOT_PASSWORD_FILE="/credentials/shard1/password"
+                  ;;
+                frappe-db-root-shard2)
+                  DB_ROOT_PASSWORD_FILE="/credentials/shard2/password"
+                  ;;
+                *)
+                  echo "ERROR: unapproved database credential Secret: $DB_ROOT_SECRET"
+                  exit 1
+                  ;;
+              esac
+
+              if [[ -z "$DB_ROOT_USER" || "$DB_ROOT_USER" == "null" ]]; then
+                echo "ERROR: database username missing from shard registry"
+                exit 1
+              fi
+
+              if [[ ! -r "$DB_ROOT_PASSWORD_FILE" ]]; then
+                echo "ERROR: selected database credential file is unavailable"
+                exit 1
+              fi
+
+              DB_ROOT_PASSWORD="$(cat "$DB_ROOT_PASSWORD_FILE")"
+
+              if [[ -z "$DB_ROOT_PASSWORD" ]]; then
+                echo "ERROR: selected database password is empty"
+                exit 1
+              fi
+
               GALERA_PORT=3306
-              export GALERA_HOST GALERA_PORT HOSTGROUP
+              export GALERA_HOST GALERA_PORT HOSTGROUP DB_ROOT_USER DB_ROOT_PASSWORD
 
               SITES=(
                 #                "shard1-dynamic-test.site"
@@ -98,10 +132,11 @@ spec:
                 #                "hebbal.veernitin.website"
                 #                "kasturinagar.veernitin.website"
                 #                "wfh.veernitin.website"
-                 "chritmas.veernitin.website"
-                 "kubernetes.ssuraj.in"
-                 "newyear.ssuraj.in"
-                 "shard2test.ssuraj.in"
+                # "chritmas.veernitin.website"
+                # "kubernetes.ssuraj.in"
+                # "newyear.ssuraj.in"
+                # "shard2test.ssuraj.in"
+                  "shard2fresh.ssuraj.in"
                 )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
@@ -161,15 +196,6 @@ spec:
               value: "3306"
             - name: PX_ADMIN_PORT
               value: "6032"
-            - name: DB_ROOT_USER
-              value: "frappe_admin"
-
-            - name: DB_ROOT_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: frappe-db-root
-                  key: password
-
             - name: ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -210,6 +236,12 @@ spec:
             - name: shard-registry
               mountPath: /registry
               readOnly: true
+            - name: shard1-db-credentials
+              mountPath: /credentials/shard1
+              readOnly: true
+            - name: shard2-db-credentials
+              mountPath: /credentials/shard2
+              readOnly: true
 
       volumes:
         - name: sites-dir
@@ -223,3 +255,15 @@ spec:
         - name: shard-registry
           configMap:
             name: shard-registry
+        - name: shard1-db-credentials
+          secret:
+            secretName: frappe-db-root
+            items:
+              - key: password
+                path: password
+        - name: shard2-db-credentials
+          secret:
+            secretName: frappe-db-root-shard2
+            items:
+              - key: password
+                path: password

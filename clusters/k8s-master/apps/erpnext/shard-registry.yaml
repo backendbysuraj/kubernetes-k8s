@@ -1,3 +1,4 @@
+
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,14 +13,18 @@ data:
           "galera_vip": "192.168.0.203",
           "writer_hostgroup": 101,
           "backup_writer_hostgroup": 103,
-          "reader_hostgroup": 102
+          "reader_hostgroup": 102,
+          "db_user": "frappe_admin",
+          "db_secret": "frappe-db-root"
         },
         "shard2": {
           "state": "ACTIVE",
           "galera_vip": "192.168.1.223",
           "writer_hostgroup": 201,
           "backup_writer_hostgroup": 203,
-          "reader_hostgroup": 202
+          "reader_hostgroup": 202,
+          "db_user": "frappe_admin2",
+          "db_secret": "frappe-db-root-shard2"
         }
       }
     }
