@@ -101,6 +101,7 @@ spec:
                  "chritmas.veernitin.website"
                  "kubernetes.ssuraj.in"
                  "newyear.ssuraj.in"
+                 "shard2test.ssuraj.in"
                 )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
