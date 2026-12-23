@@ -111,6 +111,31 @@ spec:
                 exit 1
               fi
 
+              case "$SHARD_NAME" in
+                shard1)
+                  SYNC_PASSWORD_FILE="/sync-credentials/shard1/password"
+                  ;;
+                shard2)
+                  SYNC_PASSWORD_FILE="/sync-credentials/shard2/password"
+                  ;;
+                *)
+                  echo "ERROR: no sync credentials configured for shard: $SHARD_NAME"
+                  exit 1
+                  ;;
+              esac
+
+              if [[ ! -r "$SYNC_PASSWORD_FILE" ]]; then
+                echo "ERROR: selected sync password file is unavailable"
+                exit 1
+              fi
+
+              SYNC_PW="$(cat "$SYNC_PASSWORD_FILE")"
+              if [[ -z "$SYNC_PW" ]]; then
+                echo "ERROR: selected sync password is empty"
+                exit 1
+              fi
+              export SYNC_PW
+
               GALERA_PORT=3306
               export GALERA_HOST GALERA_PORT HOSTGROUP DB_ROOT_USER DB_ROOT_PASSWORD
 
@@ -136,7 +161,7 @@ spec:
                 # "kubernetes.ssuraj.in"
                 # "newyear.ssuraj.in"
                 # "shard2test.ssuraj.in"
-                  "shard2fresh.ssuraj.in"
+                  "shard2sync-test.ssuraj.in"
                 )
 
               export LOCK_FILE=/home/frappe/frappe-bench/logs/proxysql-sync.lock
@@ -208,12 +233,6 @@ spec:
                   name: proxysql-sync
                   key: sync_user
 
-            - name: SYNC_PW
-              valueFrom:
-                secretKeyRef:
-                  name: proxysql-sync
-                  key: sync_password
-
             - name: PX_ADMIN_USER
               valueFrom:
                 secretKeyRef:
@@ -242,6 +261,12 @@ spec:
             - name: shard2-db-credentials
               mountPath: /credentials/shard2
               readOnly: true
+            - name: shard1-sync-credentials
+              mountPath: /sync-credentials/shard1
+              readOnly: true
+            - name: shard2-sync-credentials
+              mountPath: /sync-credentials/shard2
+              readOnly: true
 
       volumes:
         - name: sites-dir
@@ -266,4 +291,16 @@ spec:
             secretName: frappe-db-root-shard2
             items:
               - key: password
+                path: password
+        - name: shard1-sync-credentials
+          secret:
+            secretName: proxysql-sync
+            items:
+              - key: sync_password
+                path: password
+        - name: shard2-sync-credentials
+          secret:
+            secretName: proxysql-sync-shard2
+            items:
+              - key: sync_password
                 path: password
