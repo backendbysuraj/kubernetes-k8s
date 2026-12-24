@@ -9,7 +9,7 @@ data:
     {
       "shards": {
         "shard1": {
-          "state": "DRAINING",
+          "state": "ACTIVE",
           "galera_vip": "192.168.0.203",
           "writer_hostgroup": 101,
           "backup_writer_hostgroup": 103,
@@ -18,7 +18,7 @@ data:
           "db_secret": "frappe-db-root"
         },
         "shard2": {
-          "state": "ACTIVE",
+          "state": "DRAINING",
           "galera_vip": "192.168.1.223",
           "writer_hostgroup": 201,
           "backup_writer_hostgroup": 203,
